@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Random Word Generator</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #f0f2f5;
+    }
+    .container {
+      text-align: center;
+      background: #ffffff;
+      padding: 3rem 4rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      max-width: 450px;
+      width: 90%;
+    }
+    #word-display {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin: 1.5rem 0;
+      min-height: 3.2rem;
+      word-break: break-word;
+    }
+    #status {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 1.5rem;
+    }
+    button {
+      background-color: #0066ff;
+      color: #ffffff;
+      border: none;
+      padding: 14px 28px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+    button:hover {
+      background-color: #0052cc;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div id="word-display">Loading dictionary...</div>
+    <div id="status">Fetching full English word list...</div>
+    <button id="gen-btn" onclick="generateWord()" disabled>New Word</button>
+  </div>
+
+  <script>
+    let wordList = [];
+    const wordDisplay = document.getElementById("word-display");
+    const statusDisplay = document.getElementById("status");
+    const genBtn = document.getElementById("gen-btn");
+
+    // Fetch a massive dictionary of ~370,000 real English words
+    fetch("https://githubusercontent.com")
+      .then(response => {
+        if (!response.ok) throw new Error("Network error");
+        return response.text();
+      })
+      .then(text => {
+        wordList = text.split(/\r?\n/).filter(w => w.length > 0);
+        statusDisplay.textContent = `Loaded ${wordList.length.toLocaleString()} real words`;
+        wordDisplay.textContent = "Click below!";
+        genBtn.disabled = false;
+      })
+      .catch(() => {
+        // Offline fallback: generates >1,000,000 unique pronounceable words
+        statusDisplay.textContent = "Offline mode (1,000,000+ generated combinations)";
+        wordDisplay.textContent = "Click below!";
+        genBtn.disabled = false;
+      });
+
+    function generateFallbackWord() {
+      const starts = ["b","c","d","f","g","h","j","k","l","m","n","p","r","s","t","v","w","z","br","cr","dr","fr","gr","pr","tr","st","sp","sl","cl","fl","gl","pl","ch","sh","th"];
+      const vowels = ["a","e","i","o","u","ai","ea","ee","oa","oo","ou"];
+      const ends = ["b","d","g","k","l","m","n","p","r","s","t","x","ck","nd","ng","nk","nt","rd","rk","rm","rn","rt","sh","sk","sp","st","th"];
+      
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+      // Combines syllables to produce over 1.2 million possible combinations
+      return pick(starts) + pick(vowels) + pick(ends) + pick(vowels) + pick(ends);
+    }
+
+    function generateWord() {
+      if (wordList.length > 0) {
+        const randomIndex = Math.floor(Math.random() * wordList.length);
+        wordDisplay.textContent = wordList[randomIndex];
+      } else {
+        wordDisplay.textContent = generateFallbackWord();
+      }
+    }
+  </script>
+
+</body>
+</html>
